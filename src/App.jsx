@@ -1,5 +1,589 @@
-import{useState}from'react';import{GitBranch,LayoutDashboard,Link2,MessageCircle,BarChart3,Settings,FilePenLine,ArrowRight,ShieldCheck,Scale,RefreshCcw}from'lucide-react';
-export default function App(){const[role,setRole]=useState('teacher'),[view,setView]=useState('dash'),[step,setStep]=useState(0),[claim,setClaim]=useState(''),[toast,setToast]=useState('');const say=t=>{setToast(t);setTimeout(()=>setToast(''),2200)};const nav=role==='teacher'?[['dash','論証マップ',LayoutDashboard],['pairs','接続プレビュー',Link2],['change','議論前後',BarChart3]]:[['task','自分の論証',GitBranch],['dialogue','対話ガイド',MessageCircle],['rebuild','再構成',RefreshCcw]];return <div className="app" style={{'--accent':'#d05b54','--accent2':'#3b6f8d'}}><header className="topbar"><div className="brand"><div className="logo"><GitBranch size={19}/></div><span>Dialectic Link Engine</span></div><div className="top-actions"><div className="role"><button className={role==='teacher'?'active':''} onClick={()=>{setRole('teacher');setView('dash')}}>教員</button><button className={role==='student'?'active':''} onClick={()=>{setRole('student');setView('task')}}>生徒</button></div><button className="icon-btn"><Settings size={17}/></button></div></header><div className="shell"><aside><p className="nav-label">Argument links</p><div className="nav">{nav.map(([id,l,I])=><button key={id} className={view===id?'active':''} onClick={()=>setView(id)}><I size={16}/>{l}</button>)}</div><div className="side-note"><strong>立場ではなく、構造でつなぐ。</strong><p>その授業の論証だけを使い、固定ラベルを作りません。</p></div></aside><main>{role==='teacher'?<Teacher view={view} say={say}/>:<Student view={view} setView={setView} step={step} setStep={setStep} claim={claim} setClaim={setClaim} say={say}/>}</main>{toast&&<div className="toast">{toast}</div>}</div></div>}
-function Teacher({view,say}){if(view==='pairs')return <><Head e="PAIRING PREVIEW · 19 PAIRS" t="違いが、対話の理由になる。" p="すべてのペアに決定論的な接続理由があり、教師が変更できます。"/><div className="card"><div className="list">{[['S-03 ↔ S-27','同じ結論・異なる根拠','E2 ↔ E5'],['S-14 ↔ S-08','同じ資料・異なる結論','E3'],['S-31 ↔ S-12','異なる反証条件','例外範囲'],['S-05 ↔ S-22','定義の差','「公平」の定義']].map(r=><div className="row" key={r[0]}><div><div className="row-title">{r[0]}</div><div className="row-sub">{r[2]}</div></div><span className="status ok">{r[1]}</span><button className="ghost" onClick={()=>say('接続を変更しました')}>変更</button></div>)}</div></div></>;if(view==='change')return <><Head e="BEFORE / AFTER" t="変わったのは、結論だけではない。" p="根拠・推論・反証条件の変化を匿名で比較します。"/><div className="grid"><Metric n="14" l="維持" d="理由を強化"/><Metric n="11" l="限定" d="条件を追加"/><Metric n="9" l="修正" d="根拠を変更"/><Metric n="4" l="保留" d="追加資料待ち"/><div className="card span12"><table className="table"><thead><tr><th>変化</th><th>人数</th><th>よく変わった要素</th><th>本人確認</th></tr></thead><tbody><tr><td>維持</td><td>14</td><td>反証条件</td><td>14 / 14</td></tr><tr><td>限定</td><td>11</td><td>主張範囲</td><td>10 / 11</td></tr><tr><td>修正</td><td>9</td><td>根拠ID</td><td>9 / 9</td></tr></tbody></table></div></div></>;return <><Head e="2年A組 · QUESTION 06" t="意見ではなく、推論の接点をつくる。" p="賛否や得意不得意で固定せず、今日書かれた論証構造から相補的な対話を組みます。"/><div className="grid"><Metric n="38" l="論証提出" d="95%"/><Metric n="19" l="接続候補" d="理由つき"/><Metric n="6" l="使用根拠" d="資料上限6件"/><Metric n="3" l="要確認" d="未割当 2名"/><div className="card span7"><div className="card-head"><h2>接続規則の分布</h2><span className="pill">今回のみ</span></div><div className="bar-chart">{[72,55,41,30].map((h,i)=><div className="bar-wrap" key={i}><div className={'bar '+(i===1?'alt':'')} style={{height:`${h}%`}}/><span className="bar-label">{['同結論・別根拠','同資料・別結論','反証条件差','定義差'][i]}</span></div>)}</div></div><div className="card span5"><div className="card-head"><h2>根拠の利用</h2><span className="status ok">全6件</span></div><div className="donut"></div><p className="muted" style={{textAlign:'center'}}>最多根拠 42% · 少数根拠 8%</p></div></div></>}
-function Student({view,setView,step,setStep,claim,setClaim,say}){if(view==='dialogue')return <><Head e="DIALOGUE · PAIR 07" t="あなたたちは、同じ結論・違う根拠。" p="勝敗はありません。相手の論証を正確に理解し、自分の条件を確かめます。"/><div className="grid"><div className="card span5"><span className="pill">YOUR LINK</span><h2 style={{fontSize:23,margin:'18px 0'}}>根拠 E2 ↔ E5</h2><p className="muted">相手：S-27 · 11分</p></div><div className="card span7"><div className="flow" style={{display:'grid'}}>{['1. 相手の主張を要約','2. 根拠のつながりを質問','3. 反例を一つ提示','4. 応答と条件を確認'].map((x,i)=><div className={'flow-step '+(i===0?'now':'')} key={x}>{x}</div>)}</div></div><div className="card span12"><button className="primary" onClick={()=>setView('rebuild')}>対話を終え、紙で再構成 <ArrowRight size={16}/></button></div></div></>;if(view==='rebuild')return <><Head e="RE-INTEGRATE" t="変化を、自分へ戻す。" p="まず紙で主張を維持・限定・修正します。端末には変化種別と根拠だけを入力します。"/><div className="card"><div className="field"><label>議論後の変化</label><div className="option-grid"><button className="option">維持</button><button className="option selected">限定</button><button className="option">修正</button><button className="option">保留</button></div></div><div className="field"><label>変化の根拠</label><select><option>相手の反例</option><option>根拠資料の再解釈</option><option>定義の違い</option></select></div><div className="notice"><ShieldCheck size={15}/> 多数派＝正解ではありません。自分の理由を残します。</div><button className="primary" style={{marginTop:18}} onClick={()=>say('再構成を記録しました')}>変化を確定</button></div></>;if(step===0)return <><Head e="PAPER FIRST · 08:00" t="誰の意見も見る前に、図にする。" p="問い・共通資料・語彙支援だけを使い、主張と推論を紙に描きます。"/><div className="card"><div className="paper-box" style={{padding:40}}><div className="paper-icon"><Scale/></div><h2>学校のスマートフォン利用を制限すべきか</h2><p className="muted">資料 E1–E6 · 模範論証・検索・AIなし</p><button className="primary" onClick={()=>setStep(1)}>紙の論証ができた</button></div></div></>;return <><Head e="STRUCTURE, NOT ESSAY" t="全文ではなく、5つの要素へ。" p="紙の自由な論証を、接続に必要な構造へ変換します。"/><div className="card"><div className="field"><label>主張</label><input value={claim} onChange={e=>setClaim(e.target.value)} placeholder="条件付きで制限すべき"/></div><div className="field"><label>根拠ID</label><div className="tabs"><button className="active">E2</button><button>E4</button><button>E5</button></div></div><div className="field"><label>推論の接続</label><select><option>学習への影響を減らすため</option></select></div><div className="field"><label>反証条件</label><input defaultValue="緊急連絡や学習利用の場合"/></div><button className="primary" disabled={!claim} onClick={()=>{setView('dialogue');say('論証の初版を固定しました')}}>接続相手を見る <ArrowRight size={16}/></button></div></>}
-function Metric({n,l,d}){return <div className="card span3 metric"><div className="label">{l}</div><div className="value">{n}</div><div className="delta">{d}</div></div>}function Head({e,t,p}){return <div className="hero"><div><div className="eyebrow">{e}</div><h1>{t}</h1><p>{p}</p></div></div>}
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  GitBranch,
+  LayoutDashboard,
+  Link2,
+  MessageCircle,
+  BarChart3,
+  Settings,
+  FilePenLine,
+  RefreshCcw,
+  CalendarClock,
+  ListChecks,
+  Lock,
+  Users,
+} from 'lucide-react'
+
+import sessionsData from '@data/sessions.json'
+import tasksData from '@data/discussion_tasks.json'
+import sourceItemsData from '@data/source_items.json'
+import claimCodesData from '@data/claim_codes.json'
+import inferenceTypesData from '@data/inference_types.json'
+import pairingRulesData from '@data/pairing_rules.json'
+import changeTypesData from '@data/change_types.json'
+import evidenceForChangeData from '@data/evidence_for_change.json'
+import phraseBankData from '@data/phrase_bank.json'
+import transferTasksData from '@data/transfer_tasks.json'
+import studentsData from '@data/students.mock.json'
+import snapshotsData from '@data/argument_snapshots.mock.json'
+import reconstructionsData from '@data/peer_reconstructions.mock.json'
+import revisionsData from '@data/revision_records.mock.json'
+
+import {
+  appendEvent,
+  clearEvents,
+  deriveState,
+  initialSnapshot,
+  loadEvents,
+} from './lib/storage.js'
+import { maxWeightMatching, applyManualChanges, unassignedAliases, findPairFor } from './lib/pairing.js'
+import { reviewQueue } from './lib/aggregate.js'
+import { BottomTabs, Notice, Field } from './components/Ui.jsx'
+import {
+  PaperView,
+  StructureView,
+  PairView,
+  DialogueView,
+  ReconstructionView,
+  ReviseView,
+  TransferView,
+} from './components/StudentViews.jsx'
+import { TeacherDashboard, TeacherPairs, TeacherChange, TeacherQueue } from './components/TeacherViews.jsx'
+
+/* ------------------------------------------------------------------ */
+/* データは @data/ の正本だけを読む（C6）。src/ にデータは置かない。   */
+/* ------------------------------------------------------------------ */
+const SESSION = sessionsData[0]
+const TASK = tasksData.find((t) => t.id === SESSION.task_id) || tasksData[0]
+const SOURCES = sourceItemsData.filter((s) => s.task_id === TASK.id)
+const TRANSFER_TASK = transferTasksData.find((t) => t.source_task_id === TASK.id) || transferTasksData[0]
+
+/** 操作しているのは、モックに提出記録のない生徒。ここに実データが入る。 */
+const SELF_ALIAS = 'S-27'
+const SELF_STUDENT = studentsData.find((s) => s.alias_id === SELF_ALIAS) || studentsData[0]
+
+const DAY_MS = 24 * 60 * 60 * 1000
+
+export default function App() {
+  const [role, setRole] = useState('student')
+  const [view, setView] = useState('paper')
+  const [events, setEvents] = useState(() => loadEvents())
+  const [toast, setToast] = useState('')
+  const [ruleId, setRuleId] = useState(SESSION.pairing_rule_id)
+  const [dayOffset, setDayOffset] = useState(0)
+
+  const state = useMemo(() => deriveState(events), [events])
+
+  const push = useCallback((type, payload) => {
+    appendEvent(type, payload)
+    setEvents(loadEvents())
+  }, [])
+
+  const say = useCallback((t) => {
+    setToast(t)
+    window.setTimeout(() => setToast(''), 2400)
+  }, [])
+
+  /* --------------- C7: 同梱モック38人分＋本人の実データを合わせて集計 --------------- */
+  const selfSnapshots = useMemo(
+    () =>
+      state.snapshots.map((s, i) => ({
+        ...s,
+        id: `DLE-AS-SELF-${i + 1}`,
+        session_id: SESSION.id,
+        alias_id: SELF_ALIAS,
+        source: 'self',
+      })),
+    [state.snapshots],
+  )
+
+  const allSnapshots = useMemo(() => [...snapshotsData, ...selfSnapshots], [selfSnapshots])
+  const firstSnapshots = useMemo(() => allSnapshots.filter((s) => s.version === 1), [allSnapshots])
+  const myInitial = initialSnapshot(state)
+
+  /* --------------- DLE-FR-021: 提出データから毎回その場で組み分けを計算 --------------- */
+  const rule = pairingRulesData.find((r) => r.id === ruleId) || pairingRulesData[0]
+
+  const computed = useMemo(
+    () => maxWeightMatching(firstSnapshots, rule.rule_type),
+    [firstSnapshots, rule.rule_type],
+  )
+
+  const assignments = useMemo(
+    () =>
+      applyManualChanges(computed.assignments, state.manualPairs).map((a) => ({
+        ...a,
+        session_id: SESSION.id,
+        rule_id: rule.id,
+      })),
+    [computed.assignments, state.manualPairs, rule.id],
+  )
+
+  const unassigned = useMemo(
+    () => unassignedAliases(studentsData.map((s) => s.alias_id), assignments),
+    [assignments],
+  )
+
+  const snapshotByAlias = useMemo(
+    () => Object.fromEntries(firstSnapshots.map((s) => [s.alias_id, s])),
+    [firstSnapshots],
+  )
+
+  // 教師が確定するまで、生徒には相手を出さない（DLE-FR-023）。
+  const myPair = useMemo(
+    () => (state.pairingConfirmedAt ? findPairFor(assignments, SELF_ALIAS) : null),
+    [assignments, state.pairingConfirmedAt],
+  )
+  const partnerAlias = myPair
+    ? myPair.alias_a === SELF_ALIAS
+      ? myPair.alias_b
+      : myPair.alias_a
+    : null
+  const partnerSnapshot = partnerAlias ? snapshotByAlias[partnerAlias] || null : null
+
+  /* 相手役が書いた「あなたの論証の要約」。同梱モックであることは画面に明示される。 */
+  const incoming = useMemo(() => {
+    if (!partnerAlias) return null
+    const found = reconstructionsData.find((r) => r.author_alias === partnerAlias)
+    return found ? { ...found, target_alias: SELF_ALIAS } : null
+  }, [partnerAlias])
+
+  const allReconstructions = useMemo(() => {
+    const extra = []
+    if (state.reconstruction) {
+      extra.push({
+        id: 'DLE-PR-SELF-OUT',
+        pair_id: myPair ? myPair.id : null,
+        author_alias: SELF_ALIAS,
+        target_alias: state.reconstruction.target_alias,
+        reconstructed_claim: state.reconstruction.reconstructed_claim,
+        evidence_ids: state.reconstruction.evidence_ids,
+        inference_type: state.reconstruction.inference_type,
+        target_confirmation: null,
+        correction_note: '',
+        mode: 'live',
+        submitted_at: state.reconstruction.submitted_at,
+      })
+    }
+    if (incoming && state.confirmationReceived) {
+      extra.push({
+        id: 'DLE-PR-SELF-IN',
+        pair_id: myPair ? myPair.id : null,
+        author_alias: partnerAlias,
+        target_alias: SELF_ALIAS,
+        reconstructed_claim: incoming.reconstructed_claim,
+        evidence_ids: incoming.evidence_ids,
+        inference_type: incoming.inference_type,
+        target_confirmation: state.confirmationReceived.verdict,
+        correction_note: state.confirmationReceived.correction_note,
+        mode: 'live',
+        submitted_at: state.confirmationReceived.at,
+      })
+    }
+    return [...reconstructionsData, ...extra]
+  }, [state.reconstruction, state.confirmationReceived, incoming, partnerAlias, myPair])
+
+  const allRevisions = useMemo(() => {
+    if (!state.revision) return revisionsData
+    return [
+      ...revisionsData,
+      {
+        id: 'DLE-RR-SELF',
+        session_id: SESSION.id,
+        alias_id: SELF_ALIAS,
+        before_snapshot_id: 'DLE-AS-SELF-1',
+        after_snapshot_id: 'DLE-AS-SELF-2',
+        change_type: state.revision.change_type,
+        evidence_for_change: state.revision.evidence_for_change,
+        structural_changes: state.revision.structural_changes,
+        paper_attestation: state.revision.paper_attestation,
+        submitted_at: state.revision.submitted_at,
+      },
+    ]
+  }, [state.revision])
+
+  const queue = useMemo(
+    () =>
+      reviewQueue({
+        students: studentsData,
+        snapshots: allSnapshots,
+        reconstructions: allReconstructions,
+        assignments,
+      }),
+    [allSnapshots, allReconstructions, assignments],
+  )
+
+  /* ---------------------------- C3: フェーズゲート ---------------------------- */
+  const studentStep = !state.paperDoneAt
+    ? 0
+    : !myInitial
+      ? 1
+      : !state.dialogueStartedAt
+        ? 2
+        : !state.dialogueFinishedAt
+          ? 3
+          : !(state.reconstruction && state.confirmationReceived)
+            ? 4
+            : !state.revision
+              ? 5
+              : 6
+
+  const studentNav = [
+    { id: 'paper', label: '紙で論証', Icon: FilePenLine, need: 0 },
+    {
+      id: 'structure',
+      label: '構造化入力',
+      Icon: GitBranch,
+      need: 1,
+      reason: '紙で5つの要素を書き終えてから開きます。',
+    },
+    {
+      id: 'pair',
+      label: '接続相手',
+      Icon: Link2,
+      need: 2,
+      reason: '初版を固定すると、接続相手と接続理由が出ます。',
+    },
+    {
+      id: 'dialogue',
+      label: '対話ガイド',
+      Icon: MessageCircle,
+      need: 3,
+      reason: '接続画面から対話を開始すると、時間の進行が始まります。',
+    },
+    {
+      id: 'reconstruct',
+      label: '相手の要約',
+      Icon: Users,
+      need: 4,
+      reason: '対話を終えると、相手の論証を言い直す画面が開きます。',
+    },
+    {
+      id: 'revise',
+      label: '再構成',
+      Icon: RefreshCcw,
+      need: 5,
+      reason: '要約の提出と、届いた要約への確認の両方が済むと開きます。',
+    },
+    {
+      id: 'transfer',
+      label: '遅延課題',
+      Icon: CalendarClock,
+      need: 6,
+      reason: '再構成を第2版として記録すると、後日の課題が予約されます。',
+    },
+  ].map((n) => ({ ...n, disabled: studentStep < n.need }))
+
+  const teacherNav = [
+    { id: 'dash', label: '論証マップ', Icon: LayoutDashboard, disabled: false },
+    { id: 'pairs', label: '接続プレビュー', Icon: Link2, disabled: false },
+    { id: 'change', label: '議論前後', Icon: BarChart3, disabled: false },
+    { id: 'queue', label: '要確認', Icon: ListChecks, disabled: false },
+  ]
+
+  const nav = role === 'teacher' ? teacherNav : studentNav
+
+  // サイドナビ／ボトムタブからロック済みの画面へ飛び越えられないようにする（C3）
+  useEffect(() => {
+    const current = nav.find((n) => n.id === view)
+    if (!current) {
+      setView(role === 'teacher' ? 'dash' : 'paper')
+    } else if (current.disabled) {
+      const fallback = [...nav].reverse().find((n) => !n.disabled)
+      setView(fallback ? fallback.id : 'paper')
+    }
+  }, [view, role, studentStep]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const today = useMemo(() => new Date(Date.now() + dayOffset * DAY_MS), [dayOffset])
+
+  return (
+    <div className="app" style={{ '--accent': '#d05b54', '--accent2': '#3b6f8d' }}>
+      <a className="skip-link" href="#main">
+        本文へ移動
+      </a>
+      <header className="topbar">
+        <div className="brand">
+          <div className="logo" aria-hidden="true">
+            <GitBranch size={19} />
+          </div>
+          <span>Dialectic Link Engine</span>
+        </div>
+        <div className="top-actions">
+          <div className="role" role="group" aria-label="役割の切り替え">
+            <button
+              type="button"
+              className={role === 'teacher' ? 'active' : ''}
+              aria-pressed={role === 'teacher'}
+              onClick={() => {
+                setRole('teacher')
+                setView('dash')
+              }}
+            >
+              教員
+            </button>
+            <button
+              type="button"
+              className={role === 'student' ? 'active' : ''}
+              aria-pressed={role === 'student'}
+              onClick={() => {
+                setRole('student')
+                setView(studentNav.filter((n) => !n.disabled).slice(-1)[0].id)
+              }}
+            >
+              生徒
+            </button>
+          </div>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label="この端末の記録を消す（デモ用）"
+            title="この端末の記録を消す（デモ用）"
+            onClick={() => {
+              clearEvents()
+              setEvents([])
+              setView(role === 'teacher' ? 'dash' : 'paper')
+              say('この端末の記録を消しました')
+            }}
+          >
+            <Settings size={17} aria-hidden="true" />
+          </button>
+        </div>
+      </header>
+
+      <div className="shell">
+        <aside>
+          <p className="nav-label">Argument links</p>
+          <nav className="nav" aria-label="画面切り替え">
+            {nav.map(({ id, label, Icon, disabled }) => (
+              <button
+                key={id}
+                type="button"
+                className={view === id ? 'active' : ''}
+                aria-current={view === id ? 'page' : undefined}
+                disabled={disabled}
+                aria-describedby={disabled ? `why-${id}` : undefined}
+                onClick={() => setView(id)}
+              >
+                <Icon size={16} aria-hidden="true" />
+                {label}
+                {disabled && <Lock size={13} aria-hidden="true" className="nav-lock" />}
+              </button>
+            ))}
+          </nav>
+          {nav
+            .filter((n) => n.disabled)
+            .map((n) => (
+              <p className="nav-why" id={`why-${n.id}`} key={n.id}>
+                <b>{n.label}</b>：{n.reason}
+              </p>
+            ))}
+          <div className="side-note">
+            <strong>立場ではなく、構造でつなぐ。</strong>
+            <p>
+              その授業回の論証だけを使い、固定のラベルを作りません。
+              {role === 'student' && ` あなたの表示名は ${SELF_STUDENT.alias_id}（毎回変わります）。`}
+            </p>
+          </div>
+        </aside>
+
+        <main id="main">
+          {role === 'teacher' ? (
+            <>
+              {view === 'dash' && (
+                <TeacherDashboard
+                  task={TASK}
+                  session={SESSION}
+                  students={studentsData}
+                  snapshots={allSnapshots}
+                  claimCodes={claimCodesData}
+                  inferenceTypes={inferenceTypesData}
+                  rules={pairingRulesData}
+                  sources={sourceItemsData}
+                  assignments={assignments}
+                  queue={queue}
+                />
+              )}
+              {view === 'pairs' && (
+                <TeacherPairs
+                  assignments={assignments}
+                  rules={pairingRulesData}
+                  ruleId={ruleId}
+                  onRuleChange={setRuleId}
+                  snapshotByAlias={snapshotByAlias}
+                  unassigned={unassigned}
+                  confirmedAt={state.pairingConfirmedAt}
+                  onSwap={(pairId, swapWith) => {
+                    push('pair_manually_changed', {
+                      pair_id: pairId,
+                      swap_with_pair_id: swapWith,
+                      at: new Date().toISOString(),
+                    })
+                    say('組み分けを手動で変更しました（変更は記録されます）')
+                  }}
+                  onConfirm={() => {
+                    push('pairing_confirmed', { rule_id: ruleId, pairs: assignments.length })
+                    say('組み分けを確定し、生徒の画面に接続相手を出しました')
+                  }}
+                />
+              )}
+              {view === 'change' && (
+                <TeacherChange
+                  revisions={allRevisions}
+                  changeTypes={changeTypesData}
+                  reconstructions={allReconstructions}
+                  snapshots={allSnapshots}
+                />
+              )}
+              {view === 'queue' && (
+                <TeacherQueue
+                  queue={queue}
+                  reviewed={state.reviewedAliases}
+                  onCheck={(key) => {
+                    push('review_checked', { alias_id: key })
+                    say('確認済みにしました')
+                  }}
+                />
+              )}
+            </>
+          ) : (
+            <>
+              {view === 'paper' && (
+                <PaperView
+                  task={TASK}
+                  sources={SOURCES}
+                  phrases={phraseBankData}
+                  done={Boolean(state.paperDoneAt)}
+                  onDone={() => {
+                    push('paper_done', { task_id: TASK.id })
+                    setView('structure')
+                    say('紙の論証を記録しました。次は5つの要素を入力します')
+                  }}
+                />
+              )}
+              {view === 'structure' && (
+                <StructureView
+                  task={TASK}
+                  sources={SOURCES}
+                  claimCodes={claimCodesData}
+                  inferenceTypes={inferenceTypesData}
+                  session={SESSION}
+                  locked={myInitial}
+                  say={say}
+                  onLock={(payload) => {
+                    push('snapshot_locked', payload)
+                    setView('pair')
+                    say('初版を固定しました。上書きはできません')
+                  }}
+                />
+              )}
+              {view === 'pair' && (
+                <PairView
+                  pair={myPair}
+                  partnerSnapshot={partnerSnapshot}
+                  rule={rule}
+                  claimCodes={claimCodesData}
+                  inferenceTypes={inferenceTypesData}
+                  started={Boolean(state.dialogueStartedAt)}
+                  onStart={() => {
+                    push('dialogue_started', { pair_id: myPair ? myPair.id : null })
+                    setView('dialogue')
+                  }}
+                />
+              )}
+              {view === 'dialogue' && (
+                <DialogueView
+                  startedAt={state.dialogueStartedAt}
+                  onFinish={() => {
+                    push('dialogue_finished', { pair_id: myPair ? myPair.id : null })
+                    setView('reconstruct')
+                  }}
+                />
+              )}
+              {view === 'reconstruct' && (
+                <ReconstructionView
+                  partnerAlias={partnerAlias}
+                  sources={SOURCES}
+                  inferenceTypes={inferenceTypesData}
+                  reconstruction={state.reconstruction}
+                  incoming={incoming}
+                  confirmation={state.confirmationReceived}
+                  onSubmit={(payload) => {
+                    push('reconstruction_submitted', { ...payload, pair_id: myPair ? myPair.id : null })
+                    say('要約を相手に送りました。合っているかを決めるのは相手です')
+                  }}
+                  onConfirm={(payload) => {
+                    push('confirmation_received', payload)
+                    say('確認を記録しました')
+                  }}
+                  onNext={() => setView('revise')}
+                />
+              )}
+              {view === 'revise' && (
+                <ReviseView
+                  initial={myInitial}
+                  sources={SOURCES}
+                  inferenceTypes={inferenceTypesData}
+                  changeTypes={changeTypesData}
+                  evidenceForChange={evidenceForChangeData}
+                  claimCodes={claimCodesData}
+                  revision={state.revision}
+                  onSubmit={({ next_snapshot, ...record }) => {
+                    push('revision_submitted', record)
+                    push('snapshot_locked', { ...next_snapshot, session_id: SESSION.id })
+                    say('第2版として記録しました。初版はそのまま残ります')
+                  }}
+                />
+              )}
+              {view === 'transfer' && (
+                <>
+                  <div className="card span12 demo-clock">
+                    <Field
+                      label={`デモ用の日付送り：+${dayOffset} 日（表示上の今日 ${today.toLocaleDateString('ja-JP')}）`}
+                      hint="実運用では実際の日付を使います。開封日の挙動を確認するための操作です。"
+                    >
+                      {({ id, describedBy }) => (
+                        <input
+                          id={id}
+                          aria-describedby={describedBy}
+                          type="range"
+                          min="0"
+                          max="40"
+                          step="1"
+                          value={dayOffset}
+                          aria-valuetext={`${dayOffset} 日後`}
+                          onChange={(e) => setDayOffset(Number(e.target.value))}
+                        />
+                      )}
+                    </Field>
+                    <Notice>
+                      遅延課題は予定日まで開きません。前回の言い回しを写せない状態で解くためです。
+                    </Notice>
+                  </div>
+                  <TransferView
+                    task={TRANSFER_TASK}
+                    today={today}
+                    transfer={state.transfer}
+                    inferenceTypes={inferenceTypesData}
+                    claimCodes={claimCodesData}
+                    onSubmit={(payload) => {
+                      push('transfer_submitted', payload)
+                      say('遅延課題を提出しました。採点は教師が匿名で行います')
+                    }}
+                  />
+                </>
+              )}
+            </>
+          )}
+        </main>
+
+        {toast && (
+          <div className="toast" role="status">
+            {toast}
+          </div>
+        )}
+      </div>
+
+      <BottomTabs items={nav} view={view} setView={setView} />
+    </div>
+  )
+}
